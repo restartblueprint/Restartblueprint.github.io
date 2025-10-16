@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorie Deficit Calculator</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; max-width: 500px; margin:auto; background:#f8f9fa; }
+  h2 { text-align:center; }
+  label { display:block; margin-top:10px; }
+  input, select { width: 100%; padding: 8px; margin-top:5px; box-sizing:border-box; }
+  button { margin-top:15px; padding:10px; width:100%; background:#007BFF; color:white; border:none; cursor:pointer; }
+  button:hover { background:#0056b3; }
+  .output { margin-top:20px; padding:15px; background:white; border-radius:5px; }
+</style>
+</head>
+<body>
+<h2>Calorie Deficit Calculator</h2>
+<label>Age:
+  <input type="number" id="age" min="10" max="120">
+</label>
+<label>Gender:
+  <select id="gender">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+</label>
+<label>Weight (kg):
+  <input type="number" id="weight" step="0.1">
+</label>
+<label>Height (cm):
+  <input type="number" id="height" step="0.1">
+</label>
+<label>Activity Level:
+  <select id="activity">
+    <option value="1.2">Sedentary (little/no exercise)</option>
+    <option value="1.375">Lightly active (1-3x/week)</option>
+    <option value="1.55">Moderately active (3-5x/week)</option>
+    <option value="1.725">Very active (6-7x/week)</option>
+    <option value="1.9">Extra active (hard daily exercise)</option>
+  </select>
+</label>
+<label>Goal:
+  <select id="goal">
+    <option value="0">Maintain</option>
+    <option value="-0.15">Mild Deficit (~15% cut)</option>
+    <option value="-0.25">Aggressive Deficit (~25% cut)</option>
+  </select>
+</label>
+<button onclick="calculateCalories()">Calculate</button>
+
+<div class="output" id="result"></div>
+
+<script>
+function calculateCalories() {
+  const age = parseFloat(document.getElementById('age').value);
+  const gender = document.getElementById('gender').value;
+  const weight = parseFloat(document.getElementById('weight').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const activity = parseFloat(document.getElementById('activity').value);
+  const goal = parseFloat(document.getElementById('goal').value);
+
+  if (!age || !weight || !height) {
+    document.getElementById('result').innerHTML = "Please fill out all fields.";
+    return;
+  }
+
+  // BMR calculation (Mifflin-St Jeor)
+  let BMR;
+  if (gender === "male") {
+    BMR = 10*weight + 6.25*height - 5*age + 5;
+  } else {
+    BMR = 10*weight + 6.25*height - 5*age - 161;
+  }
+
+  const maintenance = Math.round(BMR * activity);
+  const targetCalories = Math.round(maintenance * (1 + goal));
+  const protein = Math.round(weight * 1.8); // g per day
+
+  document.getElementById('result').innerHTML = `
+    <strong>Estimated Maintenance Calories:</strong> ${maintenance} kcal/day<br>
+    <strong>Target Calories for Fat Loss:</strong> ${targetCalories} kcal/day<br>
+    <strong>Protein Target:</strong> ${protein} g/day
+  `;
+}
+</script>
+</body>
+</html>
